@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Auth: Lovable Cloud email/password, auto-confirm on (v1 request); signed-in pages live under src/routes/_authenticated/ (client-only gate), sign-in at /auth. Why: single session gate, no profile tables until later milestones.
+- Theme is dark-only (html has class "dark", tokens in :root). Why: product design is near-black with violet accent.
