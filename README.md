@@ -67,8 +67,8 @@ Out of scope for this v1: video upload widget, transcript display, payment, cust
 
 ## Hosting & backend
 
-- Hosting: Vercel (static Vite build, SPA rewrite in `vercel.json`).
-- Backend: your own Supabase project. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env` locally and in Vercel → Project → Settings → Environment Variables.
+- Hosting: Vercel (Next.js 16 App Router).
+- Backend: your own Supabase project. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env` locally and in Vercel → Project → Settings → Environment Variables.
 
 ## Development
 

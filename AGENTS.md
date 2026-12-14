@@ -1,3 +1,5 @@
-- Stack: plain Vite + React SPA (no SSR), React Router in src/App.tsx, pages in src/pages/. `vite build` emits static files to dist/; vercel.json rewrites every path to index.html so deep links resolve client-side.
-- Auth: Supabase email/password, email confirmation per the Supabase project's Auth settings; backend is the user's own Supabase project (VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY); /app is wrapped in <RequireAuth> (client-only gate), sign-in at /sign-in, sign-up at /sign-up (/auth redirects to /sign-in). Why: single session gate, no profile tables until later milestones.
-- Theme is dark-only (html has class "dark", tokens in :root). Why: product design is near-black with violet accent.
+- Stack: Next.js 16 App Router (app/), Supabase via @supabase/ssr (src/lib/supabase/{client,server}.ts, session refreshed in middleware.ts). Deployed on Vercel (vercel.json pins framework=nextjs).
+- Auth: Supabase email/password with email confirmation; confirmation links land on /auth/callback. /app is gated server-side (redirects to /sign-in).
+- Env: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (browser-safe); SUPABASE_SECRET_KEY is server-only, never NEXT_PUBLIC_.
+- Theme is dark-only (html has class "dark", tokens in app/globals.css).
+- Course skills live in .claude/skills (M0/M1 walkthroughs and checklists).
