@@ -1,19 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link } from "react-router";
 import { AudioLines, Timer, BadgeCheck } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Reveal } from "@/components/Reveal";
-
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Video Speed Reader — 上傳影片，三分鐘內拿到逐字稿" },
-      { name: "description", content: "Upload your video, get a clean transcript in three minutes. Built for creators, educators and engineers." },
-      { property: "og:title", content: "Video Speed Reader" },
-      { property: "og:description", content: "Upload your video, get a clean transcript in three minutes." },
-    ],
-  }),
-  component: Index,
-});
+import { usePageMeta } from "@/hooks/use-page-meta";
 
 const features = [
   { icon: AudioLines, title: "高準確度逐字稿", en: "High-accuracy transcripts", body: "Powered by OpenAI Whisper. Supports Chinese and English." },
@@ -21,13 +10,17 @@ const features = [
   { icon: BadgeCheck, title: "可商用授權", en: "Commercial-use ready", body: "You own the output. Use it however you like." },
 ];
 
-function Index() {
+export function Landing() {
+  usePageMeta(
+    "Video Speed Reader — 上傳影片，三分鐘內拿到逐字稿",
+    "Upload your video, get a clean transcript in three minutes. Built for creators, educators and engineers.",
+  );
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-10 border-b border-border bg-background/70 backdrop-blur-md">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-4 sm:px-6">
           <Logo />
-          <Link to="/auth" className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90">
+          <Link to="/sign-in" className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90">
             Sign in / 登入
           </Link>
         </div>
@@ -50,7 +43,7 @@ function Index() {
               Upload your video, get a clean transcript in three minutes.
             </p>
             <div className="animate-fade-up mt-10" style={{ animationDelay: "320ms" }}>
-              <Link to="/auth" className="inline-flex rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground shadow-[0_10px_40px_-10px_var(--primary)] transition hover:bg-primary/90">
+              <Link to="/sign-in" className="inline-flex rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground shadow-[0_10px_40px_-10px_var(--primary)] transition hover:bg-primary/90">
                 Get started free
               </Link>
             </div>

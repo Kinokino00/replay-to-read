@@ -1,16 +1,15 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "react-router";
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
+import { usePageMeta } from "@/hooks/use-page-meta";
 
-export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in — Video Speed Reader" }, { name: "description", content: "Sign in or create your Video Speed Reader account." }] }),
-  component: AuthPage,
-});
-
-function AuthPage() {
+export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
+  usePageMeta(
+    mode === "signin" ? "Sign in — Video Speed Reader" : "Sign up — Video Speed Reader",
+    "Sign in or create your Video Speed Reader account.",
+  );
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +25,7 @@ function AuthPage() {
     setLoading(false);
     if (res.error) return setError(res.error.message);
     if (!res.data.session) return setError("Please check your email to confirm your account.");
-    navigate({ to: "/app", replace: true });
+    navigate("/app", { replace: true });
   }
 
   const input = "w-full rounded-lg border border-input bg-background px-3 py-2.5 outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/30";
@@ -49,7 +48,7 @@ function AuthPage() {
             {loading ? "Please wait…" : mode === "signin" ? "Sign in" : "Sign up"}
           </button>
         </form>
-        <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(null); }} className="mt-5 w-full text-sm text-muted-foreground hover:text-foreground">
+        <button type="button" onClick={() => { setError(null); navigate(mode === "signin" ? "/sign-up" : "/sign-in"); }} className="mt-5 w-full text-sm text-muted-foreground hover:text-foreground">
           {mode === "signin" ? "No account? Sign up" : "Already have an account? Sign in"}
         </button>
       </div>

@@ -29,5 +29,6 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Auth: Lovable Cloud email/password, auto-confirm on (v1 request); signed-in pages live under src/routes/_authenticated/ (client-only gate), sign-in at /auth. Why: single session gate, no profile tables until later milestones.
+- Stack: plain Vite + React SPA (no SSR), React Router in src/App.tsx, pages in src/pages/. `vite build` emits static files to dist/; vercel.json rewrites every path to index.html so deep links resolve client-side.
+- Auth: Supabase email/password, auto-confirm on (v1 request); /app is wrapped in <RequireAuth> (client-only gate), sign-in at /sign-in, sign-up at /sign-up (/auth redirects to /sign-in). Why: single session gate, no profile tables until later milestones.
 - Theme is dark-only (html has class "dark", tokens in :root). Why: product design is near-black with violet accent.

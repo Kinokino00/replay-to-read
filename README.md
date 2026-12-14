@@ -1,5 +1,11 @@
 # Replay To Read
 
+## Tech stack / Deploy (Vercel)
+- Vite + React single-page app with React Router (`/`, `/app`, `/sign-in`, `/sign-up`). No SSR.
+- `npm install && npm run build` → static output in `dist/`.
+- `vercel.json` rewrites all paths to `/index.html`, so deep links such as `/app` work.
+- Env vars (build time): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`.
+
 (source information: https://github.com/uopsdod/claude-2-ai-video-speedreader/tree/m0-landing-page/.claude/skills)
 
 # Product / AI Video Reader 
