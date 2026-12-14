@@ -35,3 +35,7 @@ dist-ssr
 .next
 next-env.d.ts
 .env*.local
+
+# Python worker
+worker/venv/
+__pycache__/
