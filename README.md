@@ -65,17 +65,10 @@ Out of scope for this v1: video upload widget, transcript display, payment, cust
 - click the Github button on Lovable > add account > connect 
 - once connected, go to www.github.com > go to you account and check the project exists (ex. XXX)
 
-This project was built with [Lovable](https://lovable.dev).
+## Hosting & backend
 
-**Live app**: https://replay-to-read.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/6ee6a597-4a5b-40c1-acd6-396e4199ebd8).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- Hosting: Vercel (static Vite build, SPA rewrite in `vercel.json`).
+- Backend: your own Supabase project. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env` locally and in Vercel → Project → Settings → Environment Variables.
 
 ## Development
 
