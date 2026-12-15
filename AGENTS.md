@@ -1,5 +1,5 @@
 - Stack: Next.js 16 App Router (app/), Supabase via @supabase/ssr (src/lib/supabase/{client,server}.ts, session refreshed in middleware.ts). Deployed on Vercel (vercel.json pins framework=nextjs).
 - Auth: Supabase email/password with email confirmation; confirmation links land on /auth/callback. /app is gated server-side (redirects to /sign-in).
 - Env: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (browser-safe); SUPABASE_SECRET_KEY is server-only, never NEXT_PUBLIC_.
-- Theme is dark-only (html has class "dark", tokens in app/globals.css).
+- Theme is dark-only "midnight wizard" style (html has class "dark", tokens + film grain in app/globals.css, hand-drawn SVG doodles in src/components/Doodles.tsx).
 - Course skills live in .claude/skills (M0/M1 walkthroughs and checklists).
