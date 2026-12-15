@@ -39,6 +39,10 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bagel Fat One", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-wizard: var(--wizard);
+  --color-tile: var(--tile);
+  --color-star: var(--star);
   --color-primary-glow: var(--primary-glow);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -75,41 +79,48 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/*
+ * "Midnight wizard" palette: a dark film-photo night, sage-green tiled walls,
+ * a muted wizard-robe blue, coral/red carpet accents and yellow-gold stars.
+ */
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.13 0.012 285);
-  --foreground: oklch(0.97 0.005 285);
-  --card: oklch(0.17 0.018 285);
-  --card-foreground: oklch(0.97 0.005 285);
-  --popover: oklch(0.17 0.018 285);
-  --popover-foreground: oklch(0.97 0.005 285);
-  --primary: oklch(0.62 0.22 295);
-  --primary-glow: oklch(0.72 0.18 310);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.22 0.02 285);
-  --secondary-foreground: oklch(0.97 0.005 285);
-  --muted: oklch(0.22 0.02 285);
-  --muted-foreground: oklch(0.68 0.02 285);
-  --accent: oklch(0.25 0.05 295);
-  --accent-foreground: oklch(0.97 0.005 285);
-  --destructive: oklch(0.65 0.22 25);
+  --radius: 0.9rem;
+  --background: oklch(0.15 0.012 150);
+  --foreground: oklch(0.94 0.02 95);
+  --card: oklch(0.19 0.02 155);
+  --card-foreground: oklch(0.94 0.02 95);
+  --popover: oklch(0.19 0.02 155);
+  --popover-foreground: oklch(0.94 0.02 95);
+  --primary: oklch(0.66 0.16 25);
+  --primary-glow: oklch(0.84 0.14 88);
+  --primary-foreground: oklch(0.16 0.02 30);
+  --secondary: oklch(0.25 0.03 155);
+  --secondary-foreground: oklch(0.94 0.02 95);
+  --muted: oklch(0.25 0.03 155);
+  --muted-foreground: oklch(0.72 0.03 130);
+  --accent: oklch(0.3 0.06 245);
+  --accent-foreground: oklch(0.94 0.02 95);
+  --destructive: oklch(0.65 0.2 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.62 0.22 295);
-  --chart-1: oklch(0.62 0.22 295);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.17 0.018 285);
-  --sidebar-foreground: oklch(0.97 0.005 285);
-  --sidebar-primary: oklch(0.62 0.22 295);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.25 0.05 295);
-  --sidebar-accent-foreground: oklch(0.97 0.005 285);
-  --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.62 0.22 295);
+  --border: oklch(0.62 0.08 145 / 22%);
+  --input: oklch(0.62 0.08 145 / 30%);
+  --ring: oklch(0.66 0.16 25);
+  --wizard: oklch(0.6 0.09 245);
+  --tile: oklch(0.45 0.09 145);
+  --star: oklch(0.84 0.14 88);
+  --chart-1: oklch(0.66 0.16 25);
+  --chart-2: oklch(0.6 0.09 245);
+  --chart-3: oklch(0.55 0.1 145);
+  --chart-4: oklch(0.84 0.14 88);
+  --chart-5: oklch(0.72 0.12 50);
+  --sidebar: oklch(0.19 0.02 155);
+  --sidebar-foreground: oklch(0.94 0.02 95);
+  --sidebar-primary: oklch(0.66 0.16 25);
+  --sidebar-primary-foreground: oklch(0.16 0.02 30);
+  --sidebar-accent: oklch(0.3 0.06 245);
+  --sidebar-accent-foreground: oklch(0.94 0.02 95);
+  --sidebar-border: oklch(0.62 0.08 145 / 22%);
+  --sidebar-ring: oklch(0.66 0.16 25);
   color-scheme: dark;
 }
 
@@ -119,12 +130,73 @@
   }
 
   body {
+    position: relative;
+    min-height: 100vh;
     background-color: var(--color-background);
+    /* faint tiled-wall grid fading in from the sides, like the green corridor */
+    background-image:
+      radial-gradient(120% 80% at 50% 40%, transparent 40%, oklch(0.08 0.01 150 / 85%) 100%),
+      linear-gradient(90deg, color-mix(in oklab, var(--tile) 32%, transparent), transparent 20%, transparent 80%, color-mix(in oklab, var(--tile) 32%, transparent)),
+      repeating-linear-gradient(0deg, oklch(0.1 0.01 150 / 55%) 0 2px, transparent 2px 56px),
+      repeating-linear-gradient(90deg, oklch(0.1 0.01 150 / 55%) 0 2px, transparent 2px 56px);
+    background-attachment: fixed;
     color: var(--color-foreground);
+  }
+
+  /* film grain over everything */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: -50%;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0.22;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: grain 1.2s steps(6) infinite;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.01em;
   }
 }
 
 @keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+}
+@keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); } 50% { opacity: 0.45; transform: scale(0.8) rotate(12deg); } }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-10px) rotate(-2deg); } }
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; }
+}
+
 @utility animate-fade-up { animation: fade-up 0.7s ease-out both; }
+@utility animate-twinkle { animation: twinkle 3.2s ease-in-out infinite; }
+@utility animate-float { animation: float 5s ease-in-out infinite; }
 @utility reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease-out, transform .7s ease-out; &.is-visible { opacity: 1; transform: none; } }
-@utility hero-glow { background: radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--primary) 35%, transparent), transparent 70%); }
+/* coral carpet glow from below + a cool blue moonlight from above */
+@utility hero-glow {
+  background:
+    radial-gradient(55% 40% at 50% 0%, color-mix(in oklab, var(--wizard) 30%, transparent), transparent 70%),
+    radial-gradient(45% 30% at 50% 100%, color-mix(in oklab, var(--primary) 28%, transparent), transparent 75%);
+}
+@utility font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
+/* chunky cut-paper look: a slightly rough outline with a hard offset shadow */
+@utility sticker {
+  border: 2px solid color-mix(in oklab, var(--tile) 45%, transparent);
+  box-shadow: 5px 6px 0 0 oklch(0.08 0.01 150 / 80%);
+}
+@utility btn-coral {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border: 2px solid oklch(0.12 0.01 30);
+  box-shadow: 3px 4px 0 0 oklch(0.08 0.01 150);
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+  &:hover { background-color: color-mix(in oklab, var(--primary) 88%, white); transform: translate(-1px, -1px); box-shadow: 4px 5px 0 0 oklch(0.08 0.01 150); }
+  &:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 0 oklch(0.08 0.01 150); }
+}
