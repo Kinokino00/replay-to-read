@@ -16,8 +16,8 @@ type Job = { id: string; created_at: string; video_source_url: string; status: s
 const badge: Record<string, string> = {
   pending: "bg-muted text-muted-foreground",
   downloading: "bg-muted text-muted-foreground",
-  transcribe: "bg-blue-500/15 text-blue-400",
-  done: "bg-green-500/15 text-green-400",
+  transcribe: "bg-wizard/20 text-wizard",
+  done: "bg-tile/25 text-[oklch(0.8_0.1_145)]",
 };
 
 function truncate(s: string, n: number) {
@@ -40,7 +40,7 @@ export default async function UploadPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-border">
+      <header className="border-b border-border bg-background/60 backdrop-blur-md">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-4 sm:px-6">
           <Logo />
           <div className="flex items-center gap-3">
@@ -50,8 +50,8 @@ export default async function UploadPage() {
         </div>
       </header>
       <main className="mx-auto max-w-4xl space-y-8 px-4 py-12 sm:px-6">
-        <section className="rounded-2xl border border-border bg-card p-6">
-          <h1 className="text-2xl font-semibold">Your transcriptions</h1>
+        <section className="sticker rounded-2xl bg-card p-6">
+          <h1 className="font-display text-2xl">Your transcriptions</h1>
           {jobs.length === 0 ? (
             <p className="mt-4 text-muted-foreground">No transcriptions yet. Submit your first video below.</p>
           ) : (

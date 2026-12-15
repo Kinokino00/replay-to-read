@@ -14,18 +14,18 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-border">
+      <header className="border-b border-border bg-background/60 backdrop-blur-md">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-4 sm:px-6">
           <Logo />
           <div className="flex items-center gap-3">
-            <Link href="/upload" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90">Upload</Link>
+            <Link href="/upload" className="btn-coral rounded-lg px-4 py-2 text-sm font-semibold">Upload</Link>
             <SignOutButton />
           </div>
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
-        <div className="animate-fade-up rounded-2xl border border-border bg-card p-8">
-          <h1 className="break-all text-3xl font-semibold">Hi {user.email}</h1>
+        <div className="animate-fade-up sticker rounded-2xl bg-card p-8">
+          <h1 className="font-display break-all text-3xl">Hi {user.email}</h1>
           <p className="mt-4 text-muted-foreground">
             Paste a video URL on the Upload page and get a transcript back in a few minutes.
           </p>

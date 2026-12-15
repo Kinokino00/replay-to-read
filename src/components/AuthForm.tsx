@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Logo } from "@/components/Logo";
+import { StarField } from "@/components/Doodles";
 
 export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
   const router = useRouter();
@@ -31,12 +32,13 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
     router.refresh();
   }
 
-  const input = "w-full rounded-lg border border-input bg-background px-3 py-2.5 outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/30";
+  const input = "w-full rounded-lg border border-input bg-background/80 px-3 py-2.5 outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/30";
   return (
-    <div className="hero-glow flex min-h-screen flex-col items-center justify-center px-4">
-      <div className="mb-8"><Logo /></div>
-      <div className="animate-fade-up w-full max-w-sm rounded-2xl border border-border bg-card p-6 sm:p-8">
-        <h1 className="text-2xl font-semibold">{mode === "signin" ? "Sign in / 登入" : "Create account / 註冊"}</h1>
+    <div className="hero-glow relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4">
+      <StarField />
+      <div className="relative mb-8"><Logo /></div>
+      <div className="sticker animate-fade-up relative w-full max-w-sm rounded-2xl bg-card p-6 sm:p-8">
+        <h1 className="font-display text-2xl">{mode === "signin" ? "Sign in / 登入" : "Create account / 註冊"}</h1>
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
           <label className="block text-sm">
             <span className="mb-1.5 block text-muted-foreground">Email</span>
@@ -47,7 +49,7 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
             <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className={input} />
           </label>
           {error && <p className="text-sm text-destructive">{error}</p>}
-          <button disabled={loading} className="w-full rounded-lg bg-primary py-2.5 font-medium text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60">
+          <button disabled={loading} className="btn-coral w-full rounded-lg py-2.5 font-semibold disabled:opacity-60">
             {loading ? "Please wait…" : mode === "signin" ? "Sign in" : "Sign up"}
           </button>
         </form>
