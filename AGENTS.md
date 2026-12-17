@@ -1,5 +1,5 @@
 - Stack: Next.js 16 App Router (app/), Supabase via @supabase/ssr (src/lib/supabase/{client,server}.ts, session refreshed in middleware.ts). Deployed on Vercel (vercel.json pins framework=nextjs).
 - Auth: Supabase email/password with email confirmation; confirmation links land on /auth/callback. /app is gated server-side (redirects to /sign-in).
-- Env: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (browser-safe); SUPABASE_SECRET_KEY is server-only, never NEXT_PUBLIC_.
+- Env: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (browser-safe); SUPABASE_SECRET_KEY is server-only, never NEXT_PUBLIC_. OPENAI_API_KEY (same key the EC2 worker reads from AWS Secrets Manager `openai-api-key`) is server-only, used by /api/jobs/[id]/summary to generate the Summary column; optional OPENAI_SUMMARY_MODEL overrides the default gpt-4o-mini.
 - Theme is dark-only "midnight wizard" style (html has class "dark", tokens + film grain in app/globals.css, hand-drawn SVG doodles in src/components/Doodles.tsx).
 - Course skills live in .claude/skills (M0/M1 walkthroughs and checklists).
