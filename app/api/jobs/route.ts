@@ -14,7 +14,13 @@ export async function POST(req: Request) {
   if (!/^https?:\/\//i.test(url)) return NextResponse.json({ error: "video_source_url must be an http(s) URL" }, { status: 400 });
   const language = ["zh", "en", "ja"].includes(body.language) ? body.language : "zh";
 
-  // 2. Secret key bypasses RLS; the user was authenticated above.
+  // 2. Fast pre-check: block obviously empty balances. The worker does the precise duration check.
+  const { data: profile } = await supabase.from("profiles").select("credits_balance").eq("id", user.id).maybeSingle();
+  if (!profile || Number(profile.credits_balance) < 1) {
+    return NextResponse.json({ error: "insufficient credits — please buy more at /credits" }, { status: 402 });
+  }
+
+  // 3. Secret key bypasses RLS; the user was authenticated above.
   const admin = createAdminClient();
   const { data: job, error: jobErr } = await admin
     .from("jobs")

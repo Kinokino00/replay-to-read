@@ -1,5 +1,5 @@
 """
-M1 worker: polls one job at a time, downloads the video, runs Whisper,
+M1/M2 worker: handles one job at a time, downloads the video, runs Whisper,
 writes TXT back to job_sessions.subtitle_txt_content.
 
 Started by distributor.py (one Popen per pending job). Reads JOB_ID from env.
@@ -13,6 +13,7 @@ import math
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import Optional
 
 import boto3
 from openai import OpenAI
@@ -125,31 +126,107 @@ def transcribe_chunk(chunk_path: Path, language: str) -> str:
         )
 
 
-def main() -> None:
-    job_id = os.environ["JOB_ID"]
-    job = get_job(job_id)
+def probe_duration_minutes_cheap(video_url: str) -> Optional[int]:
+    """Probe duration WITHOUT downloading (yt-dlp manifest). Returns ceil(seconds/60),
+    or None when the source doesn't expose it (yt-dlp prints 'NA', e.g. direct mp4s)."""
+    if not video_url.startswith(("http://", "https://")):
+        return None
+    try:
+        out = subprocess.check_output(
+            ["yt-dlp", "--print", "duration", "--no-warnings", video_url],
+            text=True, timeout=30,
+        ).strip()
+    except (subprocess.SubprocessError, OSError):
+        return None
+    if not out or out.upper() == "NA":
+        return None
+    try:
+        seconds = float(out.splitlines()[-1])
+    except ValueError:
+        return None
+    return max(1, math.ceil(seconds / 60))  # minimum 1 credit even for <60s clips
+
+
+def get_balance(user_id: str) -> float:
+    row = db.table("profiles").select("credits_balance").eq("id", user_id).single().execute().data
+    return float(row["credits_balance"])
+
+
+def mark_insufficient(job: dict, minutes: int, balance: float) -> None:
+    update_job(job["id"], status="insufficient_credits")
+    db.table("credit_transactions").insert({
+        "user_id": job["user_id"],
+        "amount": 0,
+        "type": "deduction",
+        "description": f"Insufficient credits: video is {minutes} min, you have {int(balance)}",
+        "job_id": job["id"],
+    }).execute()
+    print(f"[{job['id']}] insufficient credits: {minutes} min > balance {balance}", flush=True)
+
+
+def deduct_credits(job: dict, minutes: int) -> None:
+    db.table("credit_transactions").insert({
+        "user_id": job["user_id"],
+        "amount": -minutes,
+        "type": "deduction",
+        "description": f"Transcribed {minutes} min video",
+        "job_id": job["id"],
+    }).execute()
+    # Simple read-then-write (M2 accepts the TOCTOU race; distributor runs jobs one per worker).
+    new_balance = max(0.0, get_balance(job["user_id"]) - minutes)
+    db.table("profiles").update({"credits_balance": new_balance}).eq("id", job["user_id"]).execute()
+    print(f"[{job['id']}] deducted {minutes} credit(s); balance now {new_balance}", flush=True)
+
+
+def process(job: dict) -> None:
+    job_id = job["id"]
     session_id = job["current_session_id"]
 
+    # Claim FIRST so a crash below never leaves the job 'pending' (no respawn loop).
     update_job(job_id, status="downloading")
-    print(f"[{job_id}] downloading {job['video_source_url']}")
 
+    balance = get_balance(job["user_id"])
+    minutes = probe_duration_minutes_cheap(job["video_source_url"])
+    print(f"[{job_id}] duration probe: {minutes} min, balance {balance}", flush=True)
+    if minutes is not None and minutes > balance:
+        return mark_insufficient(job, minutes, balance)  # no download, no Whisper
+
+    print(f"[{job_id}] downloading {job['video_source_url']}", flush=True)
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
         video = download_video(job["video_source_url"], tmp_path)
         mp3 = to_mp3(video, tmp_path)
 
+        if minutes is None:  # yt-dlp said 'NA' — ffprobe the downloaded file instead
+            minutes = max(1, math.ceil(get_duration_seconds(mp3) / 60))
+            print(f"[{job_id}] ffprobe duration: {minutes} min", flush=True)
+            if minutes > balance:
+                return mark_insufficient(job, minutes, balance)
+
         update_job(job_id, status="transcribe")
         chunks = split_chunks(mp3, tmp_path)
-        print(f"[{job_id}] transcribing {len(chunks)} chunk(s)")
+        print(f"[{job_id}] transcribing {len(chunks)} chunk(s)", flush=True)
 
         full_text = "\n\n".join(
             transcribe_chunk(c, job["language"]) for c in chunks
         )
 
         update_session(session_id, subtitle_txt_content=full_text)
+        deduct_credits(job, minutes)  # only successful jobs cost credits
         update_job(job_id, status="done")
 
-    print(f"[{job_id}] done — {len(full_text)} chars")
+    print(f"[{job_id}] done — {len(full_text)} chars", flush=True)
+
+
+def main() -> None:
+    job_id = os.environ["JOB_ID"]
+    job = get_job(job_id)
+    try:
+        process(job)
+    except Exception as e:
+        print(f"[{job_id}] error: {e}", file=sys.stderr, flush=True)
+        update_job(job_id, status="error")  # failed jobs are never charged
+        raise
 
 
 if __name__ == "__main__":
