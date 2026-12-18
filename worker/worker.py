@@ -2,9 +2,9 @@
 M1/M2 worker: handles one job at a time, downloads the video, runs Whisper,
 writes TXT back to job_sessions.subtitle_txt_content.
 
-Started by distributor.py (one Popen per pending job). Reads JOB_ID from env.
-Reads OPENAI_API_KEY / SUPABASE_URL / SUPABASE_SECRET_KEY from AWS Secrets
-Manager — the EC2's IAM instance profile grants `secretsmanager:GetSecretValue`
+Started by distributor.py on EC2 (M1) or as one ECS Fargate task per job (M4).
+Reads JOB_ID from env. OPENAI_API_KEY / SUPABASE_URL / SUPABASE_SECRET_KEY come
+from env when all three are set (M4), otherwise from AWS Secrets Manager — the EC2's IAM instance profile grants `secretsmanager:GetSecretValue`
 on exactly those three secret names, so no credentials ever live on disk.
 """
 import os
@@ -26,7 +26,11 @@ def _get_secret(client, name: str) -> str:
 
 
 def _load_secrets() -> dict[str, str]:
-    """Pull the three M1 secrets from AWS Secrets Manager."""
+    """Env first (M4 / Fargate: the Lambda distributor injects the three creds via
+    RunTask containerOverrides), else AWS Secrets Manager (M1 / EC2 instance profile)."""
+    keys = ("OPENAI_API_KEY", "SUPABASE_URL", "SUPABASE_SECRET_KEY")
+    if all(os.environ.get(k) for k in keys):
+        return {k: os.environ[k] for k in keys}
     sm = boto3.client("secretsmanager")
     return {
         "OPENAI_API_KEY": _get_secret(sm, "openai-api-key"),
