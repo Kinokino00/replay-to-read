@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Logo } from "@/components/Logo";
@@ -27,7 +28,12 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
         });
     setLoading(false);
     if (res.error) return setError(res.error.message);
-    if (!res.data.session) return setError("Please check your email to confirm your account.");
+    // Supabase answers a sign-up for an already-registered email with a fake
+    // user that has no identities, and sends no email.
+    if (mode === "signup" && res.data.user && res.data.user.identities?.length === 0) {
+      return setError("這個 Email 已經註冊過了，請直接登入；忘記密碼的話請用「忘記密碼」重設。 This email is already registered — sign in or reset your password.");
+    }
+    if (!res.data.session) return setError("Please check your email to confirm your account. 請到信箱點確認連結。");
     router.replace("/app");
     router.refresh();
   }
@@ -48,6 +54,13 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
             <span className="mb-1.5 block text-muted-foreground">Password</span>
             <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className={input} />
           </label>
+          {mode === "signin" && (
+            <div className="-mt-2 text-right">
+              <Link href="/forgot-password" className="text-xs text-muted-foreground hover:text-foreground">
+                Forgot password? / 忘記密碼
+              </Link>
+            </div>
+          )}
           {error && <p className="text-sm text-destructive">{error}</p>}
           <button disabled={loading} className="btn-coral w-full rounded-lg py-2.5 font-semibold disabled:opacity-60">
             {loading ? "Please wait…" : mode === "signin" ? "Sign in" : "Sign up"}
